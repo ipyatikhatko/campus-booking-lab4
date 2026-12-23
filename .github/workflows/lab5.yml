@@ -1,0 +1,30 @@
+name: Lab 5 documentation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check submitted sections
+        run: python3 scripts/check_docs.py
+      - name: Check entire package
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/check_docs.py --full
+      - name: Build documents
+        if: github.event_name == 'workflow_dispatch'
+        run: git archive --format=zip -o campus-booking-docs.zip HEAD docs README.md CONTRIBUTING.md guides scripts .github/workflows/lab5.yml
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: lab5-docs
+          path: campus-booking-docs.zip
+          if-no-files-found: error
